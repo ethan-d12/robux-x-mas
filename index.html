@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Christmas Gift For You</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root{
+    --bg:#0b1020;
+    --red1:#d42f43;
+    --red2:#9b1a2b;
+    --gold:#ffd25e;
+    --ink:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    overflow-x:hidden;
+    padding:24px 12px;
+  }
+  /* snow */
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .flake{
+    position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.7;
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    to{transform:translate3d(var(--drift),110vh,0)}
+  }
+
+  .stage{position:relative;z-index:1;perspective:1000px;width:100%;display:flex;justify-content:center}
+
+  .card{
+    position:relative;
+    width:min(92vw,360px);
+    min-height:600px;
+    border-radius:26px;
+    background:#07070d;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.06) inset;
+    transform-style:preserve-3d;
+    transition:transform .25s ease-out;
+  }
+
+  /* top banner */
+  .top{
+    position:relative;
+    background:linear-gradient(180deg,var(--red1),var(--red2));
+    padding:16px 18px 14px;
+    display:flex;justify-content:space-between;align-items:center;
+    min-height:92px;
+  }
+  .top::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 20px);
+    opacity:.55;
+  }
+  .hole{
+    position:absolute;left:50%;top:14px;transform:translateX(-50%);
+    width:86px;height:26px;border-radius:14px;background:var(--bg);
+    box-shadow:inset 0 3px 6px rgba(0,0,0,.6);
+  }
+  .top .l,.top .r{display:flex;flex-direction:column;line-height:1.15;margin-top:30px;max-width:42%}
+  .top .r{text-align:right;align-items:flex-end}
+  .top small{font-size:11px;letter-spacing:.06em;opacity:.92;text-transform:uppercase}
+  .top strong{font-size:20px;font-weight:800;word-break:break-word}
+  .top .r strong{font-size:24px;color:var(--gold);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+
+  /* middle art */
+  .art{position:relative;flex:1;min-height:250px;overflow:hidden}
+  .tile{
+    position:absolute;width:62px;height:62px;border-radius:12px;
+    opacity:.55;box-shadow:0 4px 12px rgba(0,0,0,.45);
+  }
+  .tile::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;
+    background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 55%);
+  }
+  .art::after{ /* vignette */
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at center,rgba(7,7,13,.0) 25%,rgba(7,7,13,.8) 100%);
+  }
+  .title{
+    position:absolute;left:0;right:0;top:20px;text-align:center;z-index:2;
+    font-family:"Arial Black",Impact,system-ui,sans-serif;
+    font-size:44px;letter-spacing:.04em;line-height:1;
+    text-shadow:0 4px 0 rgba(0,0,0,.5);
+  }
+  .title span{display:block;font-size:15px;letter-spacing:.5em;color:var(--gold);margin-top:8px;padding-left:.5em}
+  .emblem{
+    position:absolute;left:50%;top:58%;transform:translate(-50%,-50%) rotate(-6deg);z-index:2;
+    width:118px;height:118px;border-radius:28px;
+    background:linear-gradient(145deg,#f4f7ff,#aeb7c9 55%,#e8ecf6);
+    display:flex;align-items:center;justify-content:center;
+    font-size:60px;
+    box-shadow:0 16px 30px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.15);
+    animation:bob 3.2s ease-in-out infinite;
+  }
+  @keyframes bob{50%{transform:translate(-50%,-54%) rotate(-3deg)}}
+
+  /* scratch panel */
+  .panel{position:relative;z-index:3;padding:14px 18px 18px;background:linear-gradient(180deg,rgba(7,7,13,.0),#07070d 30%)}
+  .panel h2{font-size:15px;text-align:center;margin-bottom:10px;font-weight:700}
+  .scratch{
+    position:relative;height:70px;border-radius:14px;overflow:hidden;
+    background:#10172c;border:2px solid rgba(255,255,255,.18);
+  }
+  .code{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:"Courier New",ui-monospace,monospace;font-weight:700;
+    font-size:clamp(17px,5.4vw,22px);letter-spacing:.08em;color:var(--gold);
+    user-select:text;-webkit-user-select:text;text-align:center;padding:0 8px;
+  }
+  #cover{
+    position:absolute;inset:0;width:100%;height:100%;
+    touch-action:none;cursor:crosshair;transition:opacity .6s ease;
+  }
+  #cover.gone{opacity:0;pointer-events:none}
+
+  .msg{margin-top:12px;text-align:center;font-size:13px;line-height:1.4;opacity:.9;min-height:36px}
+  .actions{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  button.copy{
+    display:none;border:0;border-radius:999px;padding:10px 22px;font-weight:800;font-size:14px;
+    background:var(--gold);color:#3a2600;cursor:pointer;
+  }
+  button.copy.show{display:inline-block;animation:pop .4s ease}
+  @keyframes pop{from{transform:scale(.7);opacity:0}}
+  .link{font-size:12px;color:#9fc3ff;text-decoration:underline;display:none}
+  .link.show{display:inline}
+  .skip{background:none;border:0;color:#8b93aa;font-size:11px;text-decoration:underline;cursor:pointer}
+  .foot{margin-top:10px;text-align:center;font-size:10px;opacity:.45}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+  @media (prefers-reduced-motion:reduce){
+    .flake,.emblem{animation:none}
+    .card{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<main class="stage" id="stage">
+  <section class="card" id="card">
+    <div class="top">
+      <div class="hole"></div>
+      <div class="l"><small>Merry Christmas</small><strong id="to">For You</strong></div>
+      <div class="r"><small>Robux</small><strong id="amt">&nbsp;</strong></div>
+    </div>
+
+    <div class="art" id="art">
+      <div class="title">GIFT<span>CARD</span></div>
+      <div class="emblem">🎁</div>
+    </div>
+
+    <div class="panel">
+      <h2 id="heading">Scratch to reveal your code</h2>
+      <div class="scratch" id="scratch">
+        <div class="code" id="code">XXXX-XXXX-XXXX</div>
+        <canvas id="cover" aria-label="Scratch area"></canvas>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="actions">
+        <button class="copy" id="copyBtn" type="button">Copy code</button>
+        <a class="link" id="redeem" href="https://www.roblox.com/redeem" target="_blank" rel="noopener noreferrer">Redeem it on Roblox's official website</a>
+        <button class="skip" id="skip" type="button">Can't scratch? Tap to reveal</button>
+      </div>
+      <div class="foot" id="foot">A personal gift &middot; not affiliated with Roblox</div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   EDIT THIS PART  (or use a link like  index.html#to=Ana&amt=800&code=ABCD-1234-EFGH)
+   ============================================================ */
+const CONFIG = {
+  to:      "Ethan's Cousin",              // who the card is for
+  from:    "",                            // optional, e.g. "Ethan"
+  amount:  "800",                         // number shown in the top-right corner
+  code:    "XXXX-XXXX-XXXX",              // the real code goes here
+  message: "Merry Christmas! Hope you have fun with this. 🎄"
+};
+/* ============================================================ */
+
+(function(){
+  // ---- read personalised values (URL hash overrides CONFIG) ----
+  const hp = new URLSearchParams(location.hash.slice(1));
+  const val = (k) => (hp.get(k) !== null && hp.get(k) !== "") ? hp.get(k) : CONFIG[k === "amt" ? "amount" : k];
+  const to = val("to"), from = val("from"), amount = val("amt"), code = val("code"), message = val("msg") || CONFIG.message;
+
+  document.getElementById("to").textContent = to || "For You";
+  document.getElementById("amt").textContent = amount || "";
+  document.getElementById("code").textContent = code;
+  document.getElementById("msg").textContent = message;
+  if (from) document.getElementById("foot").textContent = "A gift from " + from + " \u00b7 not affiliated with Roblox";
+
+  // ---- snow ----
+  const snow = document.getElementById("snow");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) {
+    for (let i = 0; i < 40; i++) {
+      const f = document.createElement("div");
+      f.className = "flake";
+      const s = 2 + Math.random() * 4;
+      f.style.width = f.style.height = s + "px";
+      f.style.left = Math.random() * 100 + "%";
+      f.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2);
+      f.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
+      f.style.animationDuration = (7 + Math.random() * 10) + "s";
+      f.style.animationDelay = (-Math.random() * 15) + "s";
+      snow.appendChild(f);
+    }
+  }
+
+  // ---- background "game thumbnail" tiles ----
+  const art = document.getElementById("art");
+  const grads = [
+    "linear-gradient(135deg,#ff7a59,#c2185b)","linear-gradient(135deg,#46c2ff,#2740d8)",
+    "linear-gradient(135deg,#7bed9f,#0a8f6a)","linear-gradient(135deg,#ffd25e,#ff8a00)",
+    "linear-gradient(135deg,#c084fc,#5b21b6)","linear-gradient(135deg,#ff6b81,#7a1230)"
+  ];
+  const cols = 5, rows = 5, w = 360, h = 300;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const t = document.createElement("div");
+    t.className = "tile";
+    t.style.left = (c * (w / cols) - 8 + (r % 2) * 18) + "px";
+    t.style.top  = (r * (h / rows) - 6) + "px";
+    t.style.background = grads[(r * 3 + c * 2) % grads.length];
+    t.style.transform = "rotate(" + ((((r * 7 + c * 13) % 9) - 4)) + "deg)";
+    art.appendChild(t);
+  }
+
+  // ---- scratch-off ----
+  const wrap = document.getElementById("scratch");
+  const cover = document.getElementById("cover");
+  const ctx = cover.getContext("2d", { willReadFrequently: true });
+  let W = 0, H = 0, dpr = 1, revealed = false, drawing = false, last = null, lastCheck = 0;
+
+  function paintCover() {
+    const r = wrap.getBoundingClientRect();
+    W = Math.round(wrap.clientWidth); H = Math.round(wrap.clientHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cover.width = W * dpr; cover.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#c9d0de"); g.addColorStop(.35, "#f2f4fa");
+    g.addColorStop(.6, "#aab3c6"); g.addColorStop(1, "#dde2ee");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // sparkly texture
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = "rgba(" + (Math.random() > .5 ? "255,255,255," : "110,120,140,") + (Math.random() * .25) + ")";
+      ctx.fillRect(Math.random() * W, Math.random() * H, 1.5, 1.5);
+    }
+    ctx.fillStyle = "rgba(60,70,95,.75)";
+    ctx.font = "800 15px 'Trebuchet MS',system-ui,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("\u2728  SCRATCH HERE  \u2728", W / 2, H / 2);
+  }
+
+  function pos(e) {
+    const r = cover.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  }
+  function scratch(a, b) {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineWidth = 34; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  function cleared() {
+    const pw = cover.width, ph = cover.height;
+    const data = ctx.getImageData(0, 0, pw, ph).data;
+    const step = 6; let total = 0, clear = 0;
+    for (let y = 0; y < ph; y += step) for (let x = 0; x < pw; x += step) {
+      total++; if (data[(y * pw + x) * 4 + 3] < 128) clear++;
+    }
+    return clear / total;
+  }
+  function maybeReveal(force) {
+    if (revealed) return;
+    if (force || cleared() > 0.5) reveal();
+  }
+
+  cover.addEventListener("pointerdown", function (e) {
+    if (revealed) return;
+    drawing = true; cover.setPointerCapture(e.pointerId);
+    card.style.transform = "none"; // keep card still while scratching
+    last = pos(e); scratch(last, last); e.preventDefault();
+  });
+  cover.addEventListener("pointermove", function (e) {
+    if (!drawing || revealed) return;
+    const p = pos(e); scratch(last, p); last = p;
+    const now = performance.now();
+    if (now - lastCheck > 250) { lastCheck = now; maybeReveal(false); }
+  });
+  function end() { if (!drawing) return; drawing = false; maybeReveal(false); }
+  cover.addEventListener("pointerup", end);
+  cover.addEventListener("pointercancel", end);
+
+  // ---- reveal ----
+  const copyBtn = document.getElementById("copyBtn");
+  function reveal() {
+    revealed = true;
+    cover.classList.add("gone");
+    document.getElementById("heading").textContent = "\ud83c\udf89 Your code!";
+    document.getElementById("skip").style.display = "none";
+    copyBtn.classList.add("show");
+    document.getElementById("redeem").classList.add("show");
+    burst();
+  }
+  document.getElementById("skip").addEventListener("click", function () { maybeReveal(true); });
+
+  copyBtn.addEventListener("click", async function () {
+    try { await navigator.clipboard.writeText(code); }
+    catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = code; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (__) {}
+      ta.remove();
+    }
+    copyBtn.textContent = "Copied \u2713";
+    setTimeout(function () { copyBtn.textContent = "Copy code"; }, 1800);
+  });
+
+  // ---- gentle tilt (mouse only, not while scratching) ----
+  const card = document.getElementById("card");
+  const stage = document.getElementById("stage");
+  stage.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || drawing || reduce) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - (r.left + r.width / 2)) / r.width;
+    const y = (e.clientY - (r.top + r.height / 2)) / r.height;
+    card.style.transform = "rotateY(" + (x * 8) + "deg) rotateX(" + (-y * 8) + "deg)";
+  });
+  stage.addEventListener("pointerleave", function () { card.style.transform = "none"; });
+
+  // ---- confetti ----
+  const cv = document.getElementById("confetti");
+  const cx = cv.getContext("2d");
+  function sizeConfetti() { cv.width = innerWidth; cv.height = innerHeight; }
+  sizeConfetti();
+  function burst() {
+    if (reduce) return;
+    sizeConfetti();
+    const colors = ["#ff4d6d", "#ffd25e", "#46c2ff", "#7bed9f", "#c084fc", "#ffffff"];
+    const r = wrap.getBoundingClientRect();
+    const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    const ps = Array.from({ length: 150 }, function () {
+      const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 9;
+      return { x: ox, y: oy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6,
+               w: 6 + Math.random() * 6, h: 4 + Math.random() * 5,
+               rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
+               c: colors[(Math.random() * colors.length) | 0], life: 0 };
+    });
+    (function frame() {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      let alive = 0;
+      ps.forEach(function (p) {
+        p.vy += 0.28; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+        if (p.y < cv.height + 20 && p.life < 240) {
+          alive++;
+          cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+          cx.globalAlpha = Math.max(0, 1 - p.life / 240);
+          cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+        }
+      });
+      if (alive) requestAnimationFrame(frame); else cx.clearRect(0, 0, cv.width, cv.height);
+    })();
+  }
+
+  // ---- init ----
+  paintCover();
+  let lastW = innerWidth;
+  addEventListener("resize", function () {
+    sizeConfetti();
+    if (!revealed && innerWidth !== lastW) { lastW = innerWidth; paintCover(); }
+  });
+})();
+</script>
+</body>
+</html>
