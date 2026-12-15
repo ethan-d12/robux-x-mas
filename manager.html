@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gift Card Manager</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141b33; --panel2:#1b2442; --line:rgba(255,255,255,.1);
+    --text:#f2f4fb; --muted:#9aa4c2; --red:#d42f43; --gold:#ffd25e;
+    --green:#37c98b; --blue:#5aa8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+    min-height:100vh;padding:20px 14px 60px;
+  }
+  .wrap{max-width:1000px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  h1{font-size:24px}
+  h1 span{color:var(--gold)}
+  .top-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+  .btn{
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    border-radius:10px;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer;
+    font-family:inherit;
+  }
+  .btn:hover{filter:brightness(1.15)}
+  .btn.primary{background:var(--gold);color:#3a2600;border-color:transparent}
+  .btn.danger{color:#ff8a99}
+  .btn.small{padding:7px 10px;font-size:12px}
+
+  .notice{
+    background:rgba(255,210,94,.1);border:1px solid rgba(255,210,94,.35);color:#ffe7a6;
+    border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.45;margin-bottom:14px;
+  }
+  .notice[hidden]{display:none}
+
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted)}
+  .chip b{color:var(--text)}
+
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+  input,select,textarea{
+    background:#0e1429;color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;font-size:14px;font-family:inherit;width:100%;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .bar input[type=search]{flex:1;min-width:180px;width:auto}
+  .bar select{width:auto}
+  .toggle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+  .toggle input{width:auto}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+  .item{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;
+    border-top:4px solid var(--blue);display:flex;flex-direction:column;gap:8px;
+  }
+  .item.s-draft{border-top-color:var(--blue)}
+  .item.s-sent{border-top-color:var(--gold)}
+  .item.s-redeemed{border-top-color:var(--green)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .item h3{font-size:17px;word-break:break-word}
+  select.status{width:auto;padding:5px 8px;font-size:12px;font-weight:700}
+  .amount{font-size:22px;font-weight:800;color:var(--gold)}
+  .code{
+    font-family:"Courier New",ui-monospace,monospace;font-size:15px;letter-spacing:.06em;
+    background:#0e1429;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;word-break:break-all;
+  }
+  .muted{font-size:13px;color:var(--muted)}
+  .note{font-size:12px;color:var(--muted);font-style:italic;word-break:break-word}
+  .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+
+  .empty{text-align:center;color:var(--muted);padding:50px 10px;border:2px dashed var(--line);border-radius:16px;line-height:1.6}
+  .empty[hidden]{display:none}
+
+  dialog{
+    border:0;border-radius:18px;background:var(--panel);color:var(--text);
+    width:min(94vw,460px);padding:0;margin:auto;
+  }
+  dialog::backdrop{background:rgba(0,0,0,.65)}
+  .dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+  .dlg h2{font-size:19px}
+  .dlg label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.03em}
+  .dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dlg textarea{min-height:70px;resize:vertical}
+  .dlg .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+  .hint{font-size:11px;color:var(--muted);font-weight:400;letter-spacing:0}
+  #preview iframe{width:100%;height:min(74vh,660px);border:0;border-radius:12px;background:#0b1020}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:#fff;color:#111;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;
+    transition:.25s;z-index:99;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>🎁 Gift Card <span>Manager</span></h1>
+    <div class="top-actions">
+      <button class="btn primary" id="newBtn" type="button">+ New card</button>
+      <button class="btn" id="exportBtn" type="button">Export backup</button>
+      <button class="btn" id="importBtn" type="button">Import</button>
+      <button class="btn" id="settingsBtn" type="button">Settings</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <div class="notice" id="fileNotice" hidden>
+    You're opening this page from your computer. Links will only work for other people after
+    <b>index.html</b> and <b>manager.html</b> are uploaded to your host (GitHub Pages, Netlify...) and you
+    open the manager from there, or set your card page address in <b>Settings</b>.
+  </div>
+  <div class="notice">
+    Your cards are saved <b>only in this browser</b>. Use <b>Export backup</b> now and then, and to move
+    them to another device. Each share link contains its code, so send links privately.
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="bar">
+    <input type="search" id="search" placeholder="Search by name, sender, note..." aria-label="Search">
+    <select id="filter" aria-label="Filter by status">
+      <option value="all">All statuses</option>
+      <option value="draft">Ready</option>
+      <option value="sent">Sent</option>
+      <option value="redeemed">Redeemed</option>
+    </select>
+    <label class="toggle"><input type="checkbox" id="showCodes"> Show codes</label>
+  </div>
+
+  <div class="empty" id="empty" hidden></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- editor -->
+<dialog id="editor">
+  <form class="dlg" id="editForm">
+    <h2 id="editorTitle">New card</h2>
+    <div class="two">
+      <label>FOR (RECIPIENT) *<input id="fTo" required maxlength="40" placeholder="e.g. Tita Ana"></label>
+      <label>FROM<input id="fFrom" maxlength="40" placeholder="Your name"></label>
+    </div>
+    <div class="two">
+      <label>ROBUX AMOUNT<input id="fAmt" maxlength="12" inputmode="numeric" placeholder="e.g. 800"></label>
+      <label>STATUS
+        <select id="fStatus">
+          <option value="draft">Ready</option>
+          <option value="sent">Sent</option>
+          <option value="redeemed">Redeemed</option>
+        </select>
+      </label>
+    </div>
+    <label>CODE / PIN *<input id="fCode" required maxlength="60" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+    <label>MESSAGE ON THE CARD<textarea id="fMsg" maxlength="140"></textarea></label>
+    <label>PRIVATE NOTE <span class="hint">(only you see this, never put in the link)</span><input id="fNote" maxlength="80" placeholder="e.g. send on Dec 24"></label>
+    <div class="foot">
+      <button type="button" class="btn" id="editCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save card</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- settings -->
+<dialog id="settingsDlg">
+  <form class="dlg" id="settingsForm">
+    <h2>Settings</h2>
+    <label>YOUR NAME (used as "From" on new cards)<input id="sFrom" maxlength="40"></label>
+    <label>DEFAULT MESSAGE<textarea id="sMsg" maxlength="140"></textarea></label>
+    <label>CARD PAGE ADDRESS <span class="hint">(leave empty to use index.html next to this page)</span>
+      <input id="sBase" placeholder="https://yourname.github.io/christmas-gift/">
+    </label>
+    <div class="foot">
+      <button type="button" class="btn" id="settingsCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- preview -->
+<dialog id="preview">
+  <div class="dlg">
+    <div class="row" style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="previewTitle">Preview</h2>
+      <button type="button" class="btn small" id="previewClose">Close</button>
+    </div>
+    <iframe id="previewFrame" title="Card preview"></iframe>
+    <div class="foot"><a class="btn small" id="previewOpen" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Open in new tab</a></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = "giftcards.v1", SKEY = "giftcards.settings.v1";
+  var STATUSES = [["draft", "Ready"], ["sent", "Sent"], ["redeemed", "Redeemed"]];
+
+  /* ---------- storage ---------- */
+  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function persist(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch (e) { toast("Couldn't save. Is private browsing on?"); return false; }
+  }
+  var cards = load(KEY, []);
+  var settings = Object.assign({ from: "", msg: "Merry Christmas! Hope you have fun with this. \uD83C\uDF84", baseUrl: "" }, load(SKEY, {}));
+  function save() { persist(KEY, cards); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  /* ---------- tiny DOM helper ---------- */
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (k === "class") el.className = v;
+      else if (k.indexOf("on") === 0) el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) el.setAttribute(k, v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [].concat(arguments[i]);
+      kids.forEach(function (c) {
+        if (c == null || c === false) return;
+        el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+      });
+    }
+    return el;
+  }
+
+  /* ---------- helpers ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
+  }
+  async function copy(text, okMsg) {
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+    toast(okMsg || "Copied!");
+  }
+  function mask(code) {
+    var s = String(code || "");
+    if (s.length <= 4) return "\u2022\u2022\u2022\u2022";
+    return s.slice(0, -4).replace(/[^-\s]/g, "\u2022") + s.slice(-4);
+  }
+  function baseUrl() {
+    var b = (settings.baseUrl || "").trim();
+    if (!b) { var u = new URL("index.html", location.href); u.hash = ""; u.search = ""; b = u.href; }
+    return b.split("#")[0];
+  }
+  function buildLink(c) {
+    var p = new URLSearchParams();
+    p.set("to", c.to);
+    if (c.amount) p.set("amt", c.amount);
+    p.set("code", c.code);
+    var from = c.from || settings.from; if (from) p.set("from", from);
+    var msg = c.msg || settings.msg; if (msg) p.set("msg", msg);
+    return baseUrl() + "#" + p.toString();
+  }
+  function shareText(c) {
+    return "Merry Christmas" + (c.to ? ", " + c.to : "") + "! \uD83C\uDF84 I made you a little something. Scratch it to reveal your gift: " + buildLink(c);
+  }
+
+  /* ---------- actions ---------- */
+  async function share(c) {
+    var link = buildLink(c);
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "A Christmas gift for you \uD83C\uDF81",
+          text: "Merry Christmas" + (c.to ? ", " + c.to : "") + "! \uD83C\uDF84 Scratch to reveal your gift:",
+          url: link
+        });
+        if (c.status === "draft") { c.status = "sent"; save(); render(); }
+        return;
+      } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    copy(shareText(c), "Message + link copied. Paste it into your chat");
+  }
+  function del(c) {
+    if (!confirm("Delete the card for " + (c.to || "this person") + "? This can't be undone.")) return;
+    cards = cards.filter(function (x) { return x.id !== c.id; });
+    save(); render(); toast("Card deleted");
+  }
+  function duplicate(c) {
+    var copyCard = Object.assign({}, c, { id: uid(), created: Date.now(), status: "draft" });
+    copyCard.to = (c.to || "") + " (copy)";
+    cards.push(copyCard); save(); render(); toast("Card duplicated. Edit its name and code");
+  }
+  function openPreview(c) {
+    var link = buildLink(c);
+    $("previewTitle").textContent = "Preview: " + (c.to || "card");
+    $("previewFrame").src = link;
+    $("previewOpen").href = link;
+    $("preview").showModal();
+  }
+
+  /* ---------- editor ---------- */
+  var editingId = null;
+  function openEditor(c) {
+    editingId = c ? c.id : null;
+    $("editorTitle").textContent = c ? "Edit card" : "New card";
+    $("fTo").value = c ? c.to : "";
+    $("fFrom").value = c ? (c.from || "") : settings.from;
+    $("fAmt").value = c ? (c.amount || "") : "";
+    $("fCode").value = c ? c.code : "";
+    $("fMsg").value = c ? (c.msg || "") : settings.msg;
+    $("fStatus").value = c ? c.status : "draft";
+    $("fNote").value = c ? (c.note || "") : "";
+    $("editor").showModal();
+    $("fTo").focus();
+  }
+  $("editForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var data = {
+      to: $("fTo").value.trim(), from: $("fFrom").value.trim(), amount: $("fAmt").value.trim(),
+      code: $("fCode").value.trim(), msg: $("fMsg").value.trim(),
+      status: $("fStatus").value, note: $("fNote").value.trim()
+    };
+    if (editingId) {
+      var existing = cards.find(function (c) { return c.id === editingId; });
+      if (existing) Object.assign(existing, data);
+    } else {
+      cards.push(Object.assign({ id: uid(), created: Date.now() }, data));
+    }
+    save(); render(); $("editor").close(); toast("Card saved");
+  });
+  $("editCancel").addEventListener("click", function () { $("editor").close(); });
+  $("newBtn").addEventListener("click", function () { openEditor(null); });
+
+  /* ---------- settings ---------- */
+  $("settingsBtn").addEventListener("click", function () {
+    $("sFrom").value = settings.from; $("sMsg").value = settings.msg; $("sBase").value = settings.baseUrl;
+    $("sBase").placeholder = baseUrl();
+    $("settingsDlg").showModal();
+  });
+  $("settingsCancel").addEventListener("click", function () { $("settingsDlg").close(); });
+  $("settingsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    settings.from = $("sFrom").value.trim(); settings.msg = $("sMsg").value.trim(); settings.baseUrl = $("sBase").value.trim();
+    persist(SKEY, settings); $("settingsDlg").close(); updateNotice(); toast("Settings saved");
+  });
+
+  /* ---------- preview close ---------- */
+  function closePreview() { $("preview").close(); }
+  $("previewClose").addEventListener("click", closePreview);
+  $("preview").addEventListener("close", function () { $("previewFrame").src = "about:blank"; });
+
+  /* ---------- export / import ---------- */
+  $("exportBtn").addEventListener("click", function () {
+    if (!cards.length) { toast("Nothing to export yet"); return; }
+    var blob = new Blob([JSON.stringify({ app: "giftcards", version: 1, cards: cards, settings: settings }, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "gift-cards-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast("Backup downloaded. Keep it private");
+  });
+  $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+  $("importFile").addEventListener("change", function (e) {
+    var file = e.target.files[0]; e.target.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(reader.result);
+        var incoming = Array.isArray(parsed) ? parsed : parsed.cards;
+        if (!Array.isArray(incoming)) throw new Error("bad");
+        incoming = incoming.filter(function (c) { return c && typeof c.to === "string" && typeof c.code === "string"; });
+        if (!incoming.length) { toast("No valid cards found in that file"); return; }
+        if (!confirm("Add " + incoming.length + " card(s) from this file to your list?")) return;
+        var ids = {}; cards.forEach(function (c) { ids[c.id] = true; });
+        incoming.forEach(function (c) {
+          var n = Object.assign({ status: "draft", created: Date.now() }, c);
+          if (!n.id || ids[n.id]) n.id = uid();
+          ids[n.id] = true; cards.push(n);
+        });
+        save(); render(); toast("Imported " + incoming.length + " card(s)");
+      } catch (err) { toast("That file couldn't be read"); }
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- render ---------- */
+  function item(c) {
+    var sel = h("select", {
+      class: "status", "aria-label": "Status",
+      onchange: function (e) { c.status = e.target.value; save(); render(); }
+    }, STATUSES.map(function (s) { return h("option", { value: s[0] }, s[1]); }));
+    sel.value = c.status;
+    return h("article", { class: "item s-" + c.status },
+      h("div", { class: "row" }, h("h3", null, c.to || "(no name)"), sel),
+      h("div", { class: "amount" }, c.amount ? c.amount + " Robux" : "\u2014"),
+      h("div", { class: "code" }, $("showCodes").checked ? c.code : mask(c.code)),
+      c.from ? h("div", { class: "muted" }, "From: " + c.from) : null,
+      c.note ? h("div", { class: "note" }, "\uD83D\uDCDD " + c.note) : null,
+      h("div", { class: "btns" },
+        h("button", { class: "btn small primary", type: "button", onclick: function () { share(c); } }, "Share"),
+        h("button", { class: "btn small", type: "button", onclick: function () { copy(buildLink(c), "Link copied"); } }, "Copy link"),
+        h("button", { class: "btn small", type: "button", onclick: function () { openPreview(c); } }, "Preview"),
+        h("button", { class: "btn small", type: "button", onclick: function () { openEditor(c); } }, "Edit"),
+        h("button", { class: "btn small", type: "button", onclick: function () { duplicate(c); } }, "Duplicate"),
+        h("button", { class: "btn small danger", type: "button", onclick: function () { del(c); } }, "Delete")
+      )
+    );
+  }
+  function render() {
+    var q = $("search").value.trim().toLowerCase(), f = $("filter").value;
+    var list = cards.filter(function (c) {
+      return (f === "all" || c.status === f) &&
+        (!q || [c.to, c.from, c.note, c.msg].join(" ").toLowerCase().indexOf(q) !== -1);
+    }).sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
+
+    var grid = $("grid"); grid.replaceChildren();
+    list.forEach(function (c) { grid.appendChild(item(c)); });
+
+    var empty = $("empty");
+    if (!cards.length) {
+      empty.hidden = false;
+      empty.textContent = "No cards yet. Click \u201C+ New card\u201D to make your first one.";
+    } else if (!list.length) {
+      empty.hidden = false; empty.textContent = "No cards match your search.";
+    } else { empty.hidden = true; }
+
+    var total = 0, sent = 0, red = 0;
+    cards.forEach(function (c) {
+      total += parseInt(String(c.amount).replace(/[^\d]/g, ""), 10) || 0;
+      if (c.status === "sent") sent++; if (c.status === "redeemed") red++;
+    });
+    var stats = $("stats"); stats.replaceChildren(
+      h("span", { class: "chip" }, h("b", null, cards.length), " cards"),
+      h("span", { class: "chip" }, h("b", null, total.toLocaleString()), " Robux total"),
+      h("span", { class: "chip" }, h("b", null, sent), " sent"),
+      h("span", { class: "chip" }, h("b", null, red), " redeemed")
+    );
+  }
+  function updateNotice() { $("fileNotice").hidden = !(location.protocol === "file:" && !settings.baseUrl); }
+
+  $("search").addEventListener("input", render);
+  $("filter").addEventListener("change", render);
+  $("showCodes").addEventListener("change", render);
+
+  updateNotice();
+  render();
+})();
+</script>
+</body>
+</html>
