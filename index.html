@@ -72,6 +72,8 @@
   .top small{font-size:11px;letter-spacing:.06em;opacity:.92;text-transform:uppercase}
   .top strong{font-size:20px;font-weight:800;word-break:break-word}
   .top .r strong{font-size:24px;color:var(--gold);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .top .from{font-size:14px;font-weight:700;margin-top:4px;color:#fff;word-break:break-word}
+  .sig{margin-top:6px;text-align:center;font-size:17px;font-weight:800;color:var(--gold);word-break:break-word}
 
   /* middle art */
   .art{position:relative;flex:1;min-height:250px;overflow:hidden}
@@ -154,7 +156,7 @@
   <section class="card" id="card">
     <div class="top">
       <div class="hole"></div>
-      <div class="l"><small>Merry Christmas</small><strong id="to">For You</strong></div>
+      <div class="l"><small>Merry Christmas</small><strong id="to">For You</strong><span class="from" id="fromTop"></span></div>
       <div class="r"><small>Robux</small><strong id="amt">&nbsp;</strong></div>
     </div>
 
@@ -170,6 +172,7 @@
         <canvas id="cover" aria-label="Scratch area"></canvas>
       </div>
       <div class="msg" id="msg"></div>
+      <div class="sig" id="sig"></div>
       <div class="actions">
         <button class="copy" id="copyBtn" type="button">Copy code</button>
         <a class="link" id="redeem" href="https://www.roblox.com/redeem" target="_blank" rel="noopener noreferrer">Redeem it on Roblox's official website</a>
@@ -185,10 +188,10 @@
    EDIT THIS PART  (or use a link like  index.html#to=Ana&amt=800&code=ABCD-1234-EFGH)
    ============================================================ */
 const CONFIG = {
-  to:      "Jacob",              // who the card is for
-  from:    "Ate Blessie",                            // optional, e.g. "Ethan"
-  amount:  "1050",                         // number shown in the top-right corner
-  code:    "QNJEE-3TM5F-CA8VW",              // the real code goes here
+  to:      "Ethan's Cousin",              // who the card is for
+  from:    "",                            // optional, e.g. "Ethan"
+  amount:  "800",                         // number shown in the top-right corner
+  code:    "XXXX-XXXX-XXXX",              // the real code goes here
   message: "Merry Christmas! Hope you have fun with this. 🎄"
 };
 /* ============================================================ */
@@ -203,7 +206,10 @@ const CONFIG = {
   document.getElementById("amt").textContent = amount || "";
   document.getElementById("code").textContent = code;
   document.getElementById("msg").textContent = message;
-  if (from) document.getElementById("foot").textContent = "A gift from " + from + " \u00b7 not affiliated with Roblox";
+  if (from) {
+    document.getElementById("fromTop").textContent = "From: " + from;
+    document.getElementById("sig").textContent = "\u2014 With love, " + from + " \u2764\ufe0f";
+  }
 
   // ---- snow ----
   const snow = document.getElementById("snow");
